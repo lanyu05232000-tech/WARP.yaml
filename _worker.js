@@ -36,15 +36,11 @@
 const DEFAULT_RAW_BASE =
     "https://raw.githubusercontent.com/CMToolbox/Warp.yaml/refs/heads/main/admin";
 
-// 注册入口：路径前缀与 api.cloudflareclient.com 上的版本路径一一对应。
-// 每次注册 API 调用都会先随机打乱这些入口的顺序（见 regProxyOrder），
-// 第一个入口失败就换另一个，起到分流与容错的作用。
-// 注意：这里是内部实现细节，不得出现在响应文案、注释或文档里。
+// 注册入口：直连 Cloudflare 官方 api.cloudflareclient.com，不经任何第三方代理
+// （审计改造 2026-12-18：原版走作者的第三方代理域名转发注册请求，设备 token
+// 会经第三方之手，故改为直连官方；版本端点降级链 REG_ENDPOINTS 保持不变）。
 const REG_PROXIES = [
-    "https://api-cloudflareclient-com.cmliussss.net",
-    "https://api-cloudflareclient-com.cmliussss.com",
-    "https://g-api-cloudflareclient-com.090227.xyz",
-    "https://f-api-cloudflareclient-com.090227.xyz",
+    "https://api.cloudflareclient.com",
 ];
 
 // 注册端点降级链：path 与 ver（CF-Client-Version）必须严格对应，否则直接被拒。
@@ -1998,7 +1994,7 @@ function 生成Shadowrocket订阅(wg, masque) {
  * ------------------------------------------------------------------------- */
 
 /** VPN Gate 公共 API 地址（iphone CSV 接口，第 14 列为 .ovpn 的 base64）。 */
-const VPNGATE_API_URL = "https://www.vpngate.net/api/iphone/";
+const VPNGATE_API_URL = ""; // 已禁用（审计改造 2026-12-18）：不再拉取 VPN Gate 落地节点
 /** 单次订阅最多注入的落地节点数（与上游客户端连接候选上限一致）。 */
 const VPNGATE_MAX_NODES = 24;
 /** 拉取 VPN Gate API 的超时（毫秒）。 */
@@ -2532,6 +2528,9 @@ async function fetchVpnGateCsv() {
  * @returns {Promise<object[]>} 带 name 的落地节点数组（可能为空）
  */
 async function loadVPNGatePool(env) {
+    // 已禁用（审计改造 2026-12-18）：订阅只含 WARP 节点，不拉取 VPN Gate、
+    // 不注入落地节点。直接返回空数组，下方原实现保留但不可达。
+    return [];
     try {
         const cached = await kvJson(env, KV_VPNGATE);
         const now = Date.now();

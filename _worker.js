@@ -33,8 +33,12 @@
 
 /* ------------------------------ 1. 常量 ------------------------------ */
 
+// 管理面板静态资源源：指向自己 fork 的固定 commit（审计改造 2026-12-18：
+// 原版默认从作者仓库 main 分支远程拉取并在本站域名下执行，作者推一次代码
+// 即可拿到 ADMIN 密码与私钥；改为固定 commit 后上游更新不会自动生效，
+// 升级面板时手动改这里的 commit 并重新部署。也可用环境变量 ADMIN_RAW_BASE 覆盖）。
 const DEFAULT_RAW_BASE =
-    "https://raw.githubusercontent.com/CMToolbox/Warp.yaml/refs/heads/main/admin";
+    "https://raw.githubusercontent.com/lanyu05232000-tech/WARP.yaml/1b48092ae63cbce3b2f0a55b450b31d7d59ceb92/admin";
 
 // 注册入口：直连 Cloudflare 官方 api.cloudflareclient.com，不经任何第三方代理
 // （审计改造 2026-12-18：原版走作者的第三方代理域名转发注册请求，设备 token
